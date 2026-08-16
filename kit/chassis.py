@@ -8,7 +8,7 @@ Core rule, same as OptimusClass:
     Every time the cycle hits echo → restart the virtual sound card.
 
 Subclasses implement deliver() to produce their product (riff, sun
-advice, munch table, spoken software) AFTER the hear step.
+advice, munch table, spoken software, written goals) AFTER the hear step.
 """
 
 from __future__ import annotations

@@ -8,7 +8,8 @@ Fleet entry point.
     python robot.py sun
     python robot.py munch           # robot chef — GOOD MUNCH TABLE
     python robot.py scribe          # read AI, write software, speak it
-    python robot.py fleet           # all four specialists
+    python robot.py goals           # write / correct / commit goals
+    python robot.py fleet           # all specialists
     python robot.py sun --live      # pull Open-Meteo UV if the network allows
     python robot.py --wait "topic"  # wait-and-see on the selected robot
 """
@@ -18,13 +19,14 @@ from __future__ import annotations
 import argparse
 from typing import List
 
+from fleet.goals import GoalsRobot
 from fleet.munch import MunchRobot
 from fleet.riff import RiffRobot
 from fleet.scribe import ScribeRobot
 from fleet.sun import SunRobot
 from optimus.core import OptimusClass
 
-SPECIALISTS = ("riff", "sun", "munch", "scribe")
+SPECIALISTS = ("riff", "sun", "munch", "scribe", "goals")
 ROBOTS = ("patrol",) + SPECIALISTS
 
 
@@ -39,6 +41,8 @@ def _build(kind: str, name: str, live: bool = False):
         return MunchRobot(name=name or "Munch-01")
     if kind == "scribe":
         return ScribeRobot(name=name or "Scribe-01")
+    if kind == "goals":
+        return GoalsRobot(name=name or "Goals-01")
     raise SystemExit(f"unknown robot {kind!r} — choose from {', '.join(ROBOTS)}")
 
 
@@ -51,6 +55,7 @@ def _cycles_default(kind: str, requested: int | None) -> int:
         "sun": 8,
         "munch": 4,
         "scribe": 8,
+        "goals": 6,
     }[kind]
 
 
@@ -67,7 +72,7 @@ def run_one(kind: str, name: str, cycles: int, live: bool, wait: str | None) -> 
 
 def run_fleet(cycles: int | None, live: bool) -> None:
     print("#" * 58)
-    print("  AXB FLEET  —  four specialists on predictive-echo")
+    print("  AXB FLEET  —  specialists on predictive-echo")
     print("  echo hit → sound-card restart  ·  skill untouched")
     print("#" * 58)
     for kind in SPECIALISTS:
