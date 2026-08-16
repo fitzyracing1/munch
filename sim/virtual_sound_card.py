@@ -47,6 +47,28 @@ class VirtualSoundCard:
         self.state = "ready"
         return self.last_wav
 
+    def emit(self, signal: np.ndarray, stem: str) -> Path:
+        """
+        Write a payload WAV (riff, speech, ping). Does NOT count as a restart —
+        only echo-hit restart() bumps the hit counter.
+        """
+        sig = np.asarray(signal, dtype=float).ravel()
+        if sig.size == 0:
+            sig = np.zeros(1)
+        peak = float(np.max(np.abs(sig))) or 1.0
+        if peak > 1.0:
+            sig = sig / peak
+        pcm = (np.clip(sig, -1.0, 1.0) * 32767 * 0.9).astype(np.int16)
+
+        self.out_dir.mkdir(parents=True, exist_ok=True)
+        path = self.out_dir / f"{stem}.wav"
+        with wave.open(str(path), "wb") as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(2)
+            wav.setframerate(self.sample_rate)
+            wav.writeframes(pcm.tobytes())
+        return path
+
     def status(self) -> Dict[str, Any]:
         return {
             "device": self.device_name,

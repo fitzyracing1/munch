@@ -1,64 +1,69 @@
 # axb-optimus
 
-Repository for the **Optimus-class humanoid** built around the `axb-predictive-echo` skill.
+Repository for the **Optimus-class** robots built around the `axb-predictive-echo` skill.
 
-## Contents
+Every specialist shares the same chassis: the skill is never modified, and
+**every time the cycle hits echo the virtual sound card is restarted**.
 
-- `skill/` — the axb-predictive-echo skill: `SKILL.md` plus the reference
-  implementations `scripts/axb_robot.py` and `scripts/axb_predictive_echo.py`
-  (read-only, never modified by the Optimus layer)
-- `optimus/` — full OptimusClass (body, sensors, mission, telemetry, restart)
-- `sim/` — virtual sound card
-- `robot.py` — thin wrapper / entry point
+## Robots
+
+| command | robot | what it delivers |
+|---|---|---|
+| `python robot.py` / `patrol` | OptimusClass | perimeter patrol (original humanoid) |
+| `python robot.py riff` | RiffRobot | a guitar lick after every echo, plus a spoken announce |
+| `python robot.py sun` | SunRobot | hourly sun/UV data, dose tracker, shade heading when you're getting too much sun |
+| `python robot.py munch` | MunchRobot | **GOOD MUNCH TABLE** — code word for the robot chef |
+| `python robot.py scribe` | ScribeRobot | reads an AI brief, writes the software itself, speaks the result |
+| `python robot.py fleet` | all four specialists | back-to-back demo |
 
 ## Core rule (Optimus layer)
 
 **Every time the cycle hits echo → restart the virtual sound card.**
 
-Concretely:
+- `OptimusEars.listen()` restarts the card before every real-echo acquisition.
+- `wait_and_see()` restarts the card on the HEAR step of the language cycle.
+- `restart()` always restarts the sound card first.
 
-- `OptimusEars.listen()` restarts the card before every real-echo acquisition,
-  so each predict → decide → push → do → **hear** → correct cycle produces
-  exactly one sound-card restart (and one boot-ping WAV in `artifacts/audio/`).
-- `OptimusClass.wait_and_see()` restarts the card on the HEAR step of the
-  language cycle.
-- `OptimusClass.restart()` also always restarts the sound card first.
-
-Skill invariants remain untouched — the rule lives entirely in the Optimus layer.
+Payload audio (riffs, spoken advice, chef announce, scribe results) is
+written with `VirtualSoundCard.emit()` and does **not** bump the hit
+counter — only echo-hit `restart()` does.
 
 ## Quick start
 
 ```bash
 pip install -r requirements.txt
 
-python robot.py                # patrol demo (14 cycles max)
-python robot.py --cycles 6     # shorter run
-python robot.py --wait "topic" # one wait-and-see ping
+python robot.py riff
+python robot.py sun
+python robot.py sun --live          # Open-Meteo UV if the network allows
+python robot.py munch               # prints a GOOD MUNCH TABLE
+python robot.py scribe              # writes artifacts/code/*.py and speaks it
+python robot.py fleet
+python robot.py --wait "any topic"
 ```
 
-Or from Python:
+## Layout
 
-```python
-from optimus.core import OptimusClass
+- `skill/` — axb-predictive-echo skill (read-only)
+- `sim/virtual_sound_card.py` — virtual sound card (`restart` + `emit`)
+- `kit/` — shared EchoChassis + formant robot voice
+- `optimus/` — original patrol humanoid
+- `fleet/` — riff, sun, munch, scribe
+- `fleet/briefs/` — AI specs the scribe reads and implements
+- `robot.py` — dispatcher
 
-bot = OptimusClass(name="Optimus-01")
-bot.run(max_cycles=10)
-bot.restart()
-bot.summary()
-```
+## Scribe
 
-Bare skill demos (no Optimus layer, no sound card):
+The scribe treats a markdown brief as the AI source (goal + spec + tests).
+Candidate programs are the echo hypothesis. Each cycle predicts which
+candidate will pass, executes it, hears the real test results, and
+corrects. The first passing program is written to `artifacts/code/` and
+delivered as audio (`artifacts/audio/scribe/*.wav` + a `.txt` transcript).
 
-```bash
-python skill/scripts/axb_predictive_echo.py   # pure control loop
-python skill/scripts/axb_robot.py             # full robot + wait-and-see
-python skill/scripts/axb_robot.py --wait      # interactive topic observer
-```
+Default briefs: `shade_heading` (walk away from the sun) and
+`risk_divisor` (the skill's `d = 1 + max(0, 1 - nearest/2)` equation).
 
 ## Paths
 
-Artifacts (boot-ping WAVs, telemetry JSONL) go to `artifacts/` inside the repo.
-Override with environment variables:
-
-- `AXB_SKILL_ROOT` — use a skill checkout outside this repo
-- `AXB_ARTIFACTS_DIR` — redirect audio + telemetry output
+Artifacts go to `artifacts/` inside the repo (`audio/`, `logs/`, `code/`).
+Override with `AXB_SKILL_ROOT` / `AXB_ARTIFACTS_DIR`.
