@@ -20,7 +20,8 @@ import urllib.request
 # ---------------------------------------------------------------------------
 # Skill (read-only)
 # ---------------------------------------------------------------------------
-SKILL_ROOT = Path("/home/workdir/.grok/skills/axb-predictive-echo")
+from .paths import SKILL_ROOT, SIM_ROOT, AUDIO_DIR
+
 sys.path.insert(0, str(SKILL_ROOT))
 from scripts.axb_robot import AxbRobot as SkillAxbRobot, GroundStation
 
@@ -32,7 +33,7 @@ from .sensors import OptimusEars, IMU, GroundScan
 from .telemetry import Telemetry
 from .mission import Mission, default_patrol
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sim"))
+sys.path.insert(0, str(SIM_ROOT))
 from virtual_sound_card import VirtualSoundCard
 
 
@@ -67,9 +68,7 @@ class OptimusClass:
     ):
         self.name = name
         self.station = GroundStation(goal=goal or [4.0, 0.0])
-        self.sound = VirtualSoundCard(
-            out_dir=Path("/home/workdir/artifacts/axb-robot/optimus/audio")
-        )
+        self.sound = VirtualSoundCard(out_dir=AUDIO_DIR)
         self.body = BodyState()
         self.imu = IMU()
         self.ground = GroundScan()

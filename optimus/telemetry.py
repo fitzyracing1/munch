@@ -11,12 +11,14 @@ from pathlib import Path
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timezone
 
+from .paths import LOG_DIR
+
 
 class Telemetry:
     """Records every cycle and writes a JSONL log the ground station can pull."""
 
     def __init__(self, log_dir: Optional[Path] = None):
-        self.log_dir = Path(log_dir or "/home/workdir/artifacts/axb-robot/optimus/logs")
+        self.log_dir = Path(log_dir or LOG_DIR)
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self.records: List[Dict[str, Any]] = []
         self.session_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

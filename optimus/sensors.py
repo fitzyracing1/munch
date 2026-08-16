@@ -12,12 +12,13 @@ from typing import List, Dict, Any, Optional
 import numpy as np
 
 # Skill (read-only)
-SKILL_ROOT = Path("/home/workdir/.grok/skills/axb-predictive-echo")
+from .paths import SKILL_ROOT, SIM_ROOT
+
 sys.path.insert(0, str(SKILL_ROOT))
 from scripts.axb_robot import Ears as SkillEars
 
 # Virtual sound card from the sim layer
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sim"))
+sys.path.insert(0, str(SIM_ROOT))
 from virtual_sound_card import VirtualSoundCard
 
 
