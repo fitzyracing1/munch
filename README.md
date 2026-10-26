@@ -79,3 +79,11 @@ Board: `artifacts/goals/GOALS.md` plus one `goal_NNNN.md` per cycle.
 
 Artifacts go to `artifacts/` inside the repo (`audio/`, `logs/`, `code/`, `goals/`).
 Override with `AXB_SKILL_ROOT` / `AXB_ARTIFACTS_DIR`.
+
+## Plans
+
+This project is free, and its license stays as is. Support it through [GitHub Sponsors](https://github.com/sponsors/fitzyracing1):
+
+- **Free**: use the code, community support.
+- **Pro ($49/month)**: priority issues and support.
+- **Team ($199/month)**: priority support for your team plus early access.
